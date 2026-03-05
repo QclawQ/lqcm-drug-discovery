@@ -1,0 +1,1697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LQCM Drug Discovery Explorer — Ten63 BEYOND Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Libre+Franklin:wght@300;400;500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+:root {
+  --ink: #1a1a2e;
+  --ink-light: #3d3d5c;
+  --ink-muted: #6b6b8d;
+  --paper: #faf9f6;
+  --paper-warm: #f5f0e8;
+  --cream: #ede8de;
+  --accent-quantum: #2d5aa0;
+  --accent-quantum-light: #4a7bc8;
+  --accent-bio: #1a7a4c;
+  --accent-bio-light: #2ea66a;
+  --accent-gold: #c4930a;
+  --accent-gold-light: #e8b72e;
+  --accent-red: #b8372b;
+  --accent-violet: #6b3fa0;
+  --border: #d4cfc3;
+  --border-light: #e8e3d8;
+  --shadow: rgba(26,26,46,0.08);
+  --shadow-deep: rgba(26,26,46,0.15);
+  --radius: 3px;
+  --font-display: 'Cormorant Garamond', Georgia, serif;
+  --font-body: 'Libre Franklin', -apple-system, sans-serif;
+  --font-mono: 'Fira Code', 'SF Mono', monospace;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: var(--font-body);
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* === HEADER === */
+.site-header {
+  background: var(--ink);
+  color: var(--paper);
+  padding: 48px 0 40px;
+  position: relative;
+  overflow: hidden;
+}
+
+.site-header::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background:
+    radial-gradient(circle at 20% 50%, rgba(45,90,160,0.15) 0%, transparent 50%),
+    radial-gradient(circle at 80% 30%, rgba(107,63,160,0.1) 0%, transparent 40%);
+  pointer-events: none;
+}
+
+.header-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 32px;
+  position: relative;
+  z-index: 1;
+}
+
+.header-tag {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  color: var(--accent-quantum-light);
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.header-tag::before {
+  content: '';
+  width: 32px;
+  height: 1px;
+  background: var(--accent-quantum-light);
+}
+
+h1 {
+  font-family: var(--font-display);
+  font-size: 42px;
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.5px;
+  margin-bottom: 8px;
+}
+
+h1 .highlight {
+  color: var(--accent-quantum-light);
+  font-style: italic;
+}
+
+.header-subtitle {
+  font-size: 17px;
+  color: rgba(250,249,246,0.65);
+  font-weight: 300;
+  max-width: 680px;
+  line-height: 1.5;
+}
+
+.header-meta {
+  margin-top: 20px;
+  display: flex;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.meta-chip {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.5px;
+  padding: 5px 12px;
+  border: 1px solid rgba(250,249,246,0.2);
+  border-radius: 2px;
+  color: rgba(250,249,246,0.7);
+}
+
+.meta-chip .val { color: var(--accent-gold-light); font-weight: 500; }
+
+/* === NAV === */
+.tab-nav {
+  background: #fff;
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 1px 3px var(--shadow);
+}
+
+.tab-nav-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 32px;
+  display: flex;
+  gap: 0;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.tab-btn {
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.3px;
+  color: var(--ink-muted);
+  background: none;
+  border: none;
+  padding: 14px 18px;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  white-space: nowrap;
+  transition: all 0.2s;
+}
+
+.tab-btn:hover { color: var(--ink); }
+.tab-btn.active {
+  color: var(--accent-quantum);
+  border-bottom-color: var(--accent-quantum);
+}
+
+/* === LAYOUT === */
+.main {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 32px;
+}
+
+.tab-panel { display: none; animation: fadeIn 0.3s ease; }
+.tab-panel.active { display: block; }
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* === TYPOGRAPHY === */
+h2 {
+  font-family: var(--font-display);
+  font-size: 30px;
+  font-weight: 600;
+  color: var(--ink);
+  margin-bottom: 6px;
+  line-height: 1.2;
+}
+
+h2 .num {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  color: var(--accent-quantum);
+  margin-right: 8px;
+  font-weight: 400;
+}
+
+.section-rule {
+  width: 48px;
+  height: 2px;
+  background: var(--accent-quantum);
+  margin-bottom: 24px;
+}
+
+h3 {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 600;
+  margin: 28px 0 12px;
+  color: var(--ink);
+}
+
+h4 {
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--ink-muted);
+  margin: 24px 0 10px;
+}
+
+p { margin-bottom: 14px; }
+
+.lead {
+  font-size: 17px;
+  color: var(--ink-light);
+  line-height: 1.6;
+  max-width: 760px;
+}
+
+/* === CARDS === */
+.card {
+  background: #fff;
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius);
+  padding: 24px;
+  margin-bottom: 20px;
+  box-shadow: 0 1px 3px var(--shadow);
+}
+
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 20px;
+  margin: 20px 0;
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.card-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  flex-shrink: 0;
+}
+
+.card-icon.quantum { background: rgba(45,90,160,0.1); color: var(--accent-quantum); }
+.card-icon.bio { background: rgba(26,122,76,0.1); color: var(--accent-bio); }
+.card-icon.gold { background: rgba(196,147,10,0.1); color: var(--accent-gold); }
+.card-icon.red { background: rgba(184,55,43,0.1); color: var(--accent-red); }
+.card-icon.violet { background: rgba(107,63,160,0.1); color: var(--accent-violet); }
+
+.card-title {
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 600;
+}
+
+/* === STATS === */
+.stat-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 16px;
+  margin: 24px 0;
+}
+
+.stat-box {
+  text-align: center;
+  padding: 20px 16px;
+  background: var(--paper-warm);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius);
+}
+
+.stat-val {
+  font-family: var(--font-display);
+  font-size: 32px;
+  font-weight: 700;
+  color: var(--accent-quantum);
+  line-height: 1.1;
+}
+
+.stat-val.bio { color: var(--accent-bio); }
+.stat-val.gold { color: var(--accent-gold); }
+.stat-val.red { color: var(--accent-red); }
+
+.stat-label {
+  font-size: 12px;
+  color: var(--ink-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  margin-top: 4px;
+}
+
+/* === SVG DIAGRAM === */
+.diagram-wrap {
+  background: #fff;
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius);
+  padding: 24px;
+  margin: 24px 0;
+  overflow-x: auto;
+}
+
+.diagram-caption {
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-style: italic;
+  color: var(--ink-muted);
+  text-align: center;
+  margin-top: 12px;
+}
+
+/* === TABLE === */
+.table-wrap {
+  overflow-x: auto;
+  margin: 20px 0;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+thead th {
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--ink-muted);
+  padding: 10px 14px;
+  border-bottom: 2px solid var(--border);
+  text-align: left;
+  white-space: nowrap;
+}
+
+td {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border-light);
+  vertical-align: top;
+}
+
+tbody tr:hover { background: var(--paper-warm); }
+
+/* === PIPELINE BARS === */
+.pipeline-item {
+  margin-bottom: 16px;
+}
+
+.pipeline-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.pipeline-name {
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.pipeline-stage {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 2px;
+  font-weight: 500;
+}
+
+.stage-discovery { background: rgba(45,90,160,0.1); color: var(--accent-quantum); }
+.stage-preclinical { background: rgba(26,122,76,0.1); color: var(--accent-bio); }
+.stage-lead { background: rgba(196,147,10,0.1); color: var(--accent-gold); }
+
+.pipeline-bar-bg {
+  height: 8px;
+  background: var(--border-light);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.pipeline-bar-fill {
+  height: 100%;
+  border-radius: 4px;
+  transition: width 0.8s ease;
+}
+
+.fill-quantum { background: linear-gradient(90deg, var(--accent-quantum), var(--accent-quantum-light)); }
+.fill-bio { background: linear-gradient(90deg, var(--accent-bio), var(--accent-bio-light)); }
+.fill-gold { background: linear-gradient(90deg, var(--accent-gold), var(--accent-gold-light)); }
+.fill-violet { background: linear-gradient(90deg, var(--accent-violet), #8b5fcf); }
+
+/* === TAG === */
+.tag {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 2px;
+  font-weight: 500;
+  margin: 2px 4px 2px 0;
+}
+
+.tag-quantum { background: rgba(45,90,160,0.1); color: var(--accent-quantum); }
+.tag-bio { background: rgba(26,122,76,0.1); color: var(--accent-bio); }
+.tag-gold { background: rgba(196,147,10,0.1); color: var(--accent-gold); }
+.tag-red { background: rgba(184,55,43,0.1); color: var(--accent-red); }
+.tag-violet { background: rgba(107,63,160,0.1); color: var(--accent-violet); }
+
+/* === CHART === */
+.chart-container {
+  background: #fff;
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius);
+  padding: 20px;
+  margin: 20px 0;
+}
+
+.chart-container canvas { max-height: 340px; }
+
+/* === INVESTOR GRID === */
+.investor-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 12px;
+  margin: 20px 0;
+}
+
+.investor-card {
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius);
+  padding: 14px;
+  background: #fff;
+  text-align: center;
+}
+
+.investor-name {
+  font-weight: 600;
+  font-size: 14px;
+  margin-bottom: 2px;
+}
+
+.investor-type {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--ink-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* === INTERACTIVE === */
+.sim-panel {
+  background: var(--paper-warm);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px;
+  margin: 24px 0;
+}
+
+.sim-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.sim-label {
+  font-size: 13px;
+  font-weight: 500;
+  min-width: 140px;
+}
+
+.sim-slider {
+  flex: 1;
+  min-width: 200px;
+  -webkit-appearance: none;
+  appearance: none;
+  height: 4px;
+  background: var(--border);
+  border-radius: 2px;
+  outline: none;
+}
+
+.sim-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 16px;
+  height: 16px;
+  background: var(--accent-quantum);
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.sim-value {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  min-width: 100px;
+  text-align: right;
+  color: var(--accent-quantum);
+  font-weight: 500;
+}
+
+.sim-result {
+  margin-top: 20px;
+  padding: 16px;
+  background: #fff;
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius);
+}
+
+select {
+  font-family: var(--font-body);
+  font-size: 14px;
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: #fff;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+/* === BLOCKQUOTE === */
+blockquote {
+  border-left: 3px solid var(--accent-quantum);
+  padding: 12px 20px;
+  margin: 20px 0;
+  background: rgba(45,90,160,0.03);
+  font-style: italic;
+  color: var(--ink-light);
+}
+
+blockquote cite {
+  display: block;
+  font-style: normal;
+  font-size: 13px;
+  margin-top: 8px;
+  color: var(--ink-muted);
+}
+
+/* === REFS === */
+.ref-list {
+  list-style: none;
+  counter-reset: ref;
+}
+
+.ref-list li {
+  counter-increment: ref;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border-light);
+  font-size: 14px;
+  display: flex;
+  gap: 10px;
+}
+
+.ref-list li::before {
+  content: '[' counter(ref) ']';
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--accent-quantum);
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.ref-list a {
+  color: var(--accent-quantum);
+  text-decoration: none;
+}
+
+.ref-list a:hover { text-decoration: underline; }
+
+/* === FOOTER === */
+.site-footer {
+  margin-top: 48px;
+  padding: 24px 32px;
+  border-top: 1px solid var(--border);
+  text-align: center;
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+
+/* === RESPONSIVE === */
+@media (max-width: 768px) {
+  h1 { font-size: 30px; }
+  h2 { font-size: 24px; }
+  .header-inner, .main { padding: 0 16px; }
+  .stat-row { grid-template-columns: repeat(2, 1fr); }
+  .card-grid { grid-template-columns: 1fr; }
+  .tab-btn { padding: 12px 14px; font-size: 12px; }
+}
+
+/* === UNDRUGGABLE DONUT === */
+.donut-legend {
+  display: flex;
+  justify-content: center;
+  gap: 24px;
+  margin-top: 12px;
+  font-size: 13px;
+}
+
+.legend-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  display: inline-block;
+  margin-right: 6px;
+}
+
+/* === FLOW ARROWS in pathway === */
+.flow-arrow {
+  font-size: 20px;
+  color: var(--ink-muted);
+  text-align: center;
+  padding: 8px 0;
+}
+
+/* === MARKER ANNOTATIONS === */
+.annotation {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-muted);
+  border-left: 2px solid var(--border);
+  padding-left: 10px;
+  margin: 12px 0;
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="site-header">
+  <div class="header-inner">
+    <div class="header-tag">LQCM Drug Discovery Explorer</div>
+    <h1>Ten63 <span class="highlight">BEYOND</span></h1>
+    <p class="header-subtitle">
+      The world's first Large Quantum Chemistry Model — simulating trillions of drug molecules with quantum-mechanics-level accuracy at orders of magnitude faster than conventional methods. Drugging the undruggable.
+    </p>
+    <div class="header-meta">
+      <span class="meta-chip">FOUNDED <span class="val">2018</span></span>
+      <span class="meta-chip">FUNDING <span class="val">$45M+</span></span>
+      <span class="meta-chip">THROUGHPUT <span class="val">19.3M cpds/sec</span></span>
+      <span class="meta-chip">TARGET <span class="val">80% undruggable proteome</span></span>
+    </div>
+  </div>
+</header>
+
+<!-- NAV -->
+<nav class="tab-nav">
+  <div class="tab-nav-inner">
+    <button class="tab-btn active" data-tab="overview">Overview</button>
+    <button class="tab-btn" data-tab="platform">BEYOND Platform</button>
+    <button class="tab-btn" data-tab="pipeline">Pipeline</button>
+    <button class="tab-btn" data-tab="undruggable">Undruggable Frontier</button>
+    <button class="tab-btn" data-tab="arena">Method Arena</button>
+    <button class="tab-btn" data-tab="investment">Investment</button>
+    <button class="tab-btn" data-tab="references">References</button>
+  </div>
+</nav>
+
+<!-- MAIN -->
+<main class="main">
+
+<!-- ===== TAB 1: OVERVIEW ===== -->
+<section class="tab-panel active" id="overview">
+  <h2><span class="num">01</span>Overview</h2>
+  <div class="section-rule"></div>
+  <p class="lead">
+    Ten63 Therapeutics is building what may be the most ambitious computational drug discovery platform in existence — a <strong>Large Quantum Chemistry Model (LQCM)</strong> that fuses 20+ years of provable protein design algorithms with quantum-mechanics-level molecular simulations, running at speeds that make conventional computational chemistry look glacial.
+  </p>
+
+  <div class="stat-row">
+    <div class="stat-box">
+      <div class="stat-val">19.3M</div>
+      <div class="stat-label">Compounds / Second</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-val bio">10¹³+</div>
+      <div class="stat-label">Chemical Space Explored</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-val gold">80%</div>
+      <div class="stat-label">Proteome Addressable</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-val red">40+</div>
+      <div class="stat-label">Years Myc Was "Undruggable"</div>
+    </div>
+  </div>
+
+  <div class="card-grid">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon quantum">⚛️</div>
+        <div class="card-title">Quantum Chemistry Foundation</div>
+      </div>
+      <p>Unlike pattern-matching AI approaches that learn from existing data, BEYOND simulates molecular interactions from first principles — quantum mechanics. This physics-grounded approach means it can work on <em>data-poor</em> targets where no existing drugs or crystal structures exist.</p>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon bio">🧬</div>
+        <div class="card-title">OSPREY Heritage</div>
+      </div>
+      <p>Built on 20+ years of the Donald Lab's OSPREY algorithm at Duke University — provably optimal protein design with continuous backbone flexibility, ensemble-based scoring, and ML-accelerated quantum chemistry energy functions. BEYOND adds ~1M lines of code to extend into all drug-like chemical space.</p>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon gold">🎯</div>
+        <div class="card-title">Undruggable Targets</div>
+      </div>
+      <p>~80% of human proteins lack well-defined binding pockets for conventional drugs. BEYOND discovers cryptic (hidden) binding sites on transcription factors, flat protein-protein interfaces, and disordered regions that have defeated traditional screening for decades.</p>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon violet">🧪</div>
+        <div class="card-title">Evolutionary Optimization</div>
+      </div>
+      <p>BEYOND = <strong>B</strong>inding <strong>E</strong>volution <strong>Y</strong>ields <strong>O</strong>riginal <strong>N</strong>ew <strong>D</strong>rugs. The platform generates and evaluates molecules through iterative cycles analogous to evolutionary selection — optimizing binding affinity, selectivity, and drug-like properties simultaneously.</p>
+    </div>
+  </div>
+
+  <blockquote>
+    "AI not only accelerates drug discovery; it enables us to pursue high-impact targets in ways that were previously impossible. By perfecting a simulation environment that enables AI to explore and learn from trillions of molecular possibilities, millions of times faster than physical methods, while retaining experimental-level accuracy, we are advancing towards superintelligence for drug discovery."
+    <cite>— Marcel Frenkel, PhD, CEO of Ten63 Therapeutics (Feb 2026)</cite>
+  </blockquote>
+
+  <h3>Founding Story</h3>
+  <p>Ten63 was born from grief and determination. Co-founder Marcel Frenkel's mother was diagnosed with pancreatic cancer in 2014 — driven by mutations in proteins that, despite being widely studied, remained undruggable. At Duke's Donald Lab, Frenkel joined forces with Mark Hallen (CTO) and Bruce Donald (Chair), whose OSPREY algorithm had already pioneered provable protein design algorithms. After Frenkel's mother passed in 2015, the three channeled their research into a mission: make nothing undruggable.</p>
+  <p>The company — originally Gavilán Biodesign — launched in December 2018 as a Duke/TTIC spinout, then joined SOSV's IndieBio accelerator. Ten63 raised a $15.9M oversubscribed Series A in 2023 and closed strategic financing bringing total funding to $45M+ in February 2026, with new backing from Chugai Venture Fund and the Gates Foundation.</p>
+
+  <div class="chart-container">
+    <h4>Funding Timeline</h4>
+    <canvas id="fundingChart"></canvas>
+  </div>
+</section>
+
+<!-- ===== TAB 2: BEYOND PLATFORM ===== -->
+<section class="tab-panel" id="platform">
+  <h2><span class="num">02</span>BEYOND Platform Architecture</h2>
+  <div class="section-rule"></div>
+  <p class="lead">
+    BEYOND is described as the world's first Large Quantum Chemistry Model (LQCM). It unifies OSPREY's provable combinatorial optimization with ML-accelerated quantum chemistry to explore chemical space at a scale and resolution impossible for physical screening.
+  </p>
+
+  <!-- Architecture SVG -->
+  <div class="diagram-wrap">
+    <svg viewBox="0 0 900 520" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:900px;display:block;margin:0 auto;">
+      <defs>
+        <marker id="arrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+          <path d="M0,0 L8,3 L0,6 Z" fill="#2d5aa0"/>
+        </marker>
+        <marker id="arrowGreen" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+          <path d="M0,0 L8,3 L0,6 Z" fill="#1a7a4c"/>
+        </marker>
+        <filter id="cardShadow" x="-5%" y="-5%" width="110%" height="115%">
+          <feDropShadow dx="0" dy="1" stdDeviation="2" flood-opacity="0.1"/>
+        </filter>
+      </defs>
+
+      <!-- Title -->
+      <text x="450" y="28" text-anchor="middle" font-family="Cormorant Garamond, serif" font-size="18" font-weight="600" fill="#1a1a2e">BEYOND LQCM Architecture</text>
+
+      <!-- Layer 1: Input -->
+      <rect x="30" y="50" width="180" height="90" rx="3" fill="#fff" stroke="#d4cfc3" filter="url(#cardShadow)"/>
+      <rect x="30" y="50" width="180" height="4" rx="2" fill="#2d5aa0"/>
+      <text x="120" y="75" text-anchor="middle" font-family="Libre Franklin, sans-serif" font-size="11" fill="#6b6b8d" font-weight="600" letter-spacing="1">TARGET INPUT</text>
+      <text x="120" y="95" text-anchor="middle" font-family="Libre Franklin, sans-serif" font-size="12" fill="#1a1a2e">Protein Structure</text>
+      <text x="120" y="112" text-anchor="middle" font-family="Libre Franklin, sans-serif" font-size="12" fill="#1a1a2e">or Sequence</text>
+      <text x="120" y="130" text-anchor="middle" font-family="Fira Code, monospace" font-size="10" fill="#6b6b8d">(PDB / AlphaFold)</text>
+
+      <!-- Arrow 1→2 -->
+      <line x1="210" y1="95" x2="255" y2="95" stroke="#2d5aa0" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+      <!-- Layer 2: OSPREY Core -->
+      <rect x="260" y="42" width="200" height="106" rx="3" fill="#fff" stroke="#2d5aa0" stroke-width="1.5" filter="url(#cardShadow)"/>
+      <rect x="260" y="42" width="200" height="4" rx="2" fill="#2d5aa0"/>
+      <text x="360" y="67" text-anchor="middle" font-family="Libre Franklin, sans-serif" font-size="11" fill="#2d5aa0" font-weight="600" letter-spacing="1">OSPREY CORE</text>
+      <text x="360" y="87" text-anchor="middle" font-family="Libre Franklin, sans-serif" font-size="11" fill="#1a1a2e">Provable Optimization</text>
+      <text x="360" y="103" text-anchor="middle" font-family="Libre Franklin, sans-serif" font-size="11" fill="#1a1a2e">Continuous Flexibility</text>
+      <text x="360" y="119" text-anchor="middle" font-family="Libre Franklin, sans-serif" font-size="11" fill="#1a1a2e">Ensemble Scoring</text>
+      <text x="360" y="138" text-anchor="middle" font-family="Fira Code, monospace" font-size="10" fill="#6b6b8d">EPIC + LUTE + K*</text>
+
+      <!-- Arrow 2→3 -->
+      <line x1="460" y1="95" x2="505" y2="95" stroke="#2d5aa0" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+      <!-- Layer 3: Quantum Chemistry -->
+      <rect x="510" y="42" width="200" height="106" rx="3" fill="rgba(45,90,160,0.05)" stroke="#2d5aa0" stroke-width="2" filter="url(#cardShadow)"/>
+      <rect x="510" y="42" width="200" height="4" rx="2" fill="#6b3fa0"/>
+      <text x="610" y="67" text-anchor="middle" font-family="Libre Franklin, sans-serif" font-size="11" fill="#6b3fa0" font-weight="600" letter-spacing="1">QUANTUM CHEMISTRY</text>
+      <text x="610" y="87" text-anchor="middle" font-family="Libre Franklin, sans-serif" font-size="11" fill="#1a1a2e">ML-Accelerated QM</text>
+      <text x="610" y="103" text-anchor="middle" font-family="Libre Franklin, sans-serif" font-size="11" fill="#1a1a2e">Poisson-Boltzmann Solv.</text>
+      <text x="610" y="119" text-anchor="middle" font-family="Libre Franklin, sans-serif" font-size="11" fill="#1a1a2e">Non-Pairwise Energies</text>
+      <text x="610" y="138" text-anchor="middle" font-family="Fira Code, monospace" font-size="10" fill="#6b6b8d">~Lab Accuracy</text>
+
+      <!-- Arrow 3→4 -->
+      <line x1="710" y1="95" x2="750" y2="95" stroke="#2d5aa0" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+      <!-- Layer 4: Output -->
+      <rect x="755" y="50" width="130" height="90" rx="3" fill="#fff" stroke="#1a7a4c" stroke-width="1.5" filter="url(#cardShadow)"/>
+      <rect x="755" y="50" width="130" height="4" rx="2" fill="#1a7a4c"/>
+      <text x="820" y="75" text-anchor="middle" font-family="Libre Franklin, sans-serif" font-size="11" fill="#1a7a4c" font-weight="600" letter-spacing="1">CANDIDATES</text>
+      <text x="820" y="95" text-anchor="middle" font-family="Libre Franklin, sans-serif" font-size="12" fill="#1a1a2e">Ranked Hits</text>
+      <text x="820" y="112" text-anchor="middle" font-family="Libre Franklin, sans-serif" font-size="12" fill="#1a1a2e">+ ADMET</text>
+      <text x="820" y="130" text-anchor="middle" font-family="Fira Code, monospace" font-size="10" fill="#6b6b8d">19.3M/sec</text>
+
+      <!-- Bottom Layer: Generative Chemistry Loop -->
+      <rect x="120" y="190" width="660" height="90" rx="3" fill="#fff" stroke="#c4930a" stroke-width="1.5" filter="url(#cardShadow)"/>
+      <rect x="120" y="190" width="660" height="4" rx="2" fill="#c4930a"/>
+      <text x="450" y="218" text-anchor="middle" font-family="Libre Franklin, sans-serif" font-size="11" fill="#c4930a" font-weight="600" letter-spacing="1">BINDING EVOLUTION — GENERATIVE CHEMISTRY LOOP</text>
+
+      <text x="200" y="242" text-anchor="middle" font-family="Libre Franklin, sans-serif" font-size="11" fill="#1a1a2e">Generate</text>
+      <text x="200" y="258" text-anchor="middle" font-family="Fira Code, monospace" font-size="10" fill="#6b6b8d">10¹³+ molecules</text>
+      <line x1="260" y1="248" x2="310" y2="248" stroke="#c4930a" stroke-width="1" marker-end="url(#arrow)"/>
+
+      <text x="370" y="242" text-anchor="middle" font-family="Libre Franklin, sans-serif" font-size="11" fill="#1a1a2e">Score & Rank</text>
+      <text x="370" y="258" text-anchor="middle" font-family="Fira Code, monospace" font-size="10" fill="#6b6b8d">QM energy functions</text>
+      <line x1="430" y1="248" x2="480" y2="248" stroke="#c4930a" stroke-width="1" marker-end="url(#arrow)"/>
+
+      <text x="540" y="242" text-anchor="middle" font-family="Libre Franklin, sans-serif" font-size="11" fill="#1a1a2e">Select & Evolve</text>
+      <text x="540" y="258" text-anchor="middle" font-family="Fira Code, monospace" font-size="10" fill="#6b6b8d">binding + selectivity</text>
+      <line x1="600" y1="248" x2="650" y2="248" stroke="#c4930a" stroke-width="1" marker-end="url(#arrow)"/>
+
+      <text x="710" y="242" text-anchor="middle" font-family="Libre Franklin, sans-serif" font-size="11" fill="#1a1a2e">Optimize</text>
+      <text x="710" y="258" text-anchor="middle" font-family="Fira Code, monospace" font-size="10" fill="#6b6b8d">drug-likeness</text>
+
+      <!-- Feedback loop arrow -->
+      <path d="M740,265 C740,280 450,290 180,265" fill="none" stroke="#c4930a" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
+      <text x="450" y="290" text-anchor="middle" font-family="Fira Code, monospace" font-size="9" fill="#c4930a">iterate until convergence</text>
+
+      <!-- Bottom: Key Capabilities -->
+      <text x="450" y="335" text-anchor="middle" font-family="Libre Franklin, sans-serif" font-size="11" fill="#6b6b8d" font-weight="600" letter-spacing="1">KEY CAPABILITIES</text>
+
+      <!-- Capability boxes -->
+      <rect x="30" y="355" width="170" height="70" rx="3" fill="rgba(45,90,160,0.04)" stroke="#d4cfc3"/>
+      <text x="115" y="378" text-anchor="middle" font-family="Libre Franklin, sans-serif" font-size="11" fill="#2d5aa0" font-weight="600">Cryptic Pocket</text>
+      <text x="115" y="395" text-anchor="middle" font-family="Libre Franklin, sans-serif" font-size="11" fill="#1a1a2e">Discovery</text>
+      <text x="115" y="413" text-anchor="middle" font-family="Fira Code, monospace" font-size="9" fill="#6b6b8d">Hidden binding sites</text>
+
+      <rect x="220" y="355" width="170" height="70" rx="3" fill="rgba(26,122,76,0.04)" stroke="#d4cfc3"/>
+      <text x="305" y="378" text-anchor="middle" font-family="Libre Franklin, sans-serif" font-size="11" fill="#1a7a4c" font-weight="600">Resistance</text>
+      <text x="305" y="395" text-anchor="middle" font-family="Libre Franklin, sans-serif" font-size="11" fill="#1a1a2e">Prediction</text>
+      <text x="305" y="413" text-anchor="middle" font-family="Fira Code, monospace" font-size="9" fill="#6b6b8d">Before clinic</text>
+
+      <rect x="410" y="355" width="170" height="70" rx="3" fill="rgba(196,147,10,0.04)" stroke="#d4cfc3"/>
+      <text x="495" y="378" text-anchor="middle" font-family="Libre Franklin, sans-serif" font-size="11" fill="#c4930a" font-weight="600">Conformational</text>
+      <text x="495" y="395" text-anchor="middle" font-family="Libre Franklin, sans-serif" font-size="11" fill="#1a1a2e">Ensemble Sampling</text>
+      <text x="495" y="413" text-anchor="middle" font-family="Fira Code, monospace" font-size="9" fill="#6b6b8d">Backbone + sidechain</text>
+
+      <rect x="600" y="355" width="170" height="70" rx="3" fill="rgba(107,63,160,0.04)" stroke="#d4cfc3"/>
+      <text x="685" y="378" text-anchor="middle" font-family="Libre Franklin, sans-serif" font-size="11" fill="#6b3fa0" font-weight="600">Provable</text>
+      <text x="685" y="395" text-anchor="middle" font-family="Libre Franklin, sans-serif" font-size="11" fill="#1a1a2e">Optimality Bounds</text>
+      <text x="685" y="413" text-anchor="middle" font-family="Fira Code, monospace" font-size="9" fill="#6b6b8d">ε-approximation</text>
+
+      <!-- Code base annotation -->
+      <text x="450" y="465" text-anchor="middle" font-family="Fira Code, monospace" font-size="10" fill="#6b6b8d">OSPREY (open-source) + ~1M lines proprietary code = BEYOND LQCM</text>
+      <text x="450" y="485" text-anchor="middle" font-family="Fira Code, monospace" font-size="10" fill="#6b6b8d">Duke University × Toyota Technological Institute at Chicago → Ten63 Therapeutics</text>
+    </svg>
+    <div class="diagram-caption">Figure 1. BEYOND platform architecture — from target input through OSPREY core optimization, quantum chemistry energy evaluation, to ranked candidate output, wrapped in an evolutionary generative chemistry loop.</div>
+  </div>
+
+  <h3>Technical Foundation: OSPREY → BEYOND</h3>
+  <div class="card-grid">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon quantum">🔧</div>
+        <div class="card-title">OSPREY 3.0 Core</div>
+      </div>
+      <p><strong>Provable algorithms</strong> — Unlike heuristic docking tools, OSPREY provides mathematically provable bounds on the quality of solutions. The K* algorithm computes partition functions for binding affinity with guarantees.</p>
+      <p><strong>Continuous flexibility</strong> — Models backbone, sidechain, and ligand flexibility simultaneously using EPIC (Energy as a Polynomial In Continuous rotamers) and LUTE (Local Unpruned Tuple Expansion), capturing induced-fit effects missed by rigid docking.</p>
+      <div class="annotation">OSPREY 3.0: Hallen et al., J. Comput. Chem. 39(30), 2018</div>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon violet">⚡</div>
+        <div class="card-title">BEYOND Extensions</div>
+      </div>
+      <p><strong>All drug-like chemical space</strong> — OSPREY was limited to proteins; BEYOND extends the provable algorithms to small molecules, enabling exploration of 100+ trillion drug-like compounds per target.</p>
+      <p><strong>ML-accelerated QM</strong> — Machine learning surrogates trained on quantum chemistry calculations provide near-QM accuracy at a fraction of the compute cost, enabling the 19.3M compounds/sec throughput.</p>
+      <p><strong>Generative chemistry</strong> — Iterative molecular evolution cycles generate <em>novel</em> molecules optimized for binding, not just screening existing libraries.</p>
+    </div>
+  </div>
+
+  <h3>Speed Comparison</h3>
+  <div class="chart-container">
+    <canvas id="speedChart"></canvas>
+  </div>
+</section>
+
+<!-- ===== TAB 3: PIPELINE ===== -->
+<section class="tab-panel" id="pipeline">
+  <h2><span class="num">03</span>Pipeline</h2>
+  <div class="section-rule"></div>
+  <p class="lead">
+    Ten63 is advancing a preclinical pipeline of first- and best-in-class small molecules against high-impact oncology targets — all historically considered undruggable or underdrugged. The Gates Foundation grant adds an infectious disease program targeting HPV.
+  </p>
+
+  <div class="pipeline-item">
+    <div class="pipeline-label">
+      <span class="pipeline-name">Myc Inhibitor <span class="tag tag-red">UNDRUGGABLE × 40yr</span></span>
+      <span class="pipeline-stage stage-preclinical">PRECLINICAL</span>
+    </div>
+    <div class="pipeline-bar-bg"><div class="pipeline-bar-fill fill-quantum" style="width:65%"></div></div>
+    <p style="font-size:13px;color:var(--ink-light);margin-top:6px;">
+      Myc drives ~70% of all cancers. Despite 40+ years of effort and hundreds of attempts, no approved drug directly inhibits Myc. Ten63 claims its BEYOND-designed inhibitors surpass all previous attempts at Myc inhibition — the platform discovers cryptic pockets on this intrinsically disordered protein that conventional methods cannot find.
+    </p>
+  </div>
+
+  <div class="pipeline-item">
+    <div class="pipeline-label">
+      <span class="pipeline-name">KRas G12D Resistance-Resilient Inhibitors <span class="tag tag-gold">UNDERDRUGGED</span></span>
+      <span class="pipeline-stage stage-preclinical">PRECLINICAL</span>
+    </div>
+    <div class="pipeline-bar-bg"><div class="pipeline-bar-fill fill-bio" style="width:55%"></div></div>
+    <p style="font-size:13px;color:var(--ink-light);margin-top:6px;">
+      While recent KRas inhibitors (sotorasib, adagrasib) have reached the clinic, resistance mutations rapidly emerge. Ten63's strategy: use OSPREY's resistance-prediction algorithms to design inhibitors that anticipate and block escape routes before they arise in patients.
+    </p>
+  </div>
+
+  <div class="pipeline-item">
+    <div class="pipeline-label">
+      <span class="pipeline-name">DDR1/DDR2 Degraders — Immune Modulation <span class="tag tag-bio">NOVEL</span></span>
+      <span class="pipeline-stage stage-lead">LEAD OPT</span>
+    </div>
+    <div class="pipeline-bar-bg"><div class="pipeline-bar-fill fill-gold" style="width:45%"></div></div>
+    <p style="font-size:13px;color:var(--ink-light);margin-top:6px;">
+      DDR1 and DDR2 remodel the tumor microenvironment to exclude immune cells — reorganizing collagen networks and creating physical/biochemical barriers that shield tumors from immune attack, drive resistance, and promote metastasis. Ten63 is designing degraders (not inhibitors) that eliminate DDR1/DDR2 entirely. Target cancers: pancreatic, ovarian, lung.
+    </p>
+  </div>
+
+  <div class="pipeline-item">
+    <div class="pipeline-label">
+      <span class="pipeline-name">HPV Anti-Viral — Gates Foundation <span class="tag tag-violet">GLOBAL HEALTH</span></span>
+      <span class="pipeline-stage stage-discovery">DISCOVERY</span>
+    </div>
+    <div class="pipeline-bar-bg"><div class="pipeline-bar-fill fill-violet" style="width:30%"></div></div>
+    <p style="font-size:13px;color:var(--ink-light);margin-top:6px;">
+      HPV is the most common STI globally, causing 650,000+ cancers/year. Gates Foundation grant funds development of affordable small molecules targeting viral proteins that lead to cervical cancer — viral targets that have so far been completely undruggable. Aim: cost-effective treatments accessible worldwide.
+    </p>
+  </div>
+
+  <h3>Pipeline vs. Conventional Drug Discovery</h3>
+  <div class="chart-container">
+    <canvas id="pipelineRadar"></canvas>
+  </div>
+
+  <h3>The Undruggable Oncogene: Myc</h3>
+  <div class="card">
+    <p>The Myc family (c-Myc, N-Myc, L-Myc) are transcription factors that regulate cell growth, division, and death. When mutated or overexpressed, they become powerful oncogenic drivers. But Myc proteins are:</p>
+    <ul style="margin:12px 0 12px 24px;color:var(--ink-light);">
+      <li><strong>Intrinsically disordered</strong> — no stable 3D structure for traditional drug binding</li>
+      <li><strong>Nuclear localized</strong> — hard for large molecules to reach</li>
+      <li><strong>Lacking classic binding pockets</strong> — flat, featureless protein-protein interaction surfaces</li>
+      <li><strong>Essential for normal cells too</strong> — toxicity is a constant concern</li>
+    </ul>
+    <p>Ten63's BEYOND platform addresses this by: (1) simulating the conformational ensemble of Myc to discover transient cryptic pockets; (2) designing molecules that trap specific conformational states; (3) predicting selectivity to minimize off-target effects. In head-to-head comparisons, Ten63 claims BEYOND outperforms 40 years of academic and industry best-efforts against Myc.</p>
+  </div>
+</section>
+
+<!-- ===== TAB 4: UNDRUGGABLE FRONTIER ===== -->
+<section class="tab-panel" id="undruggable">
+  <h2><span class="num">04</span>The Undruggable Frontier</h2>
+  <div class="section-rule"></div>
+  <p class="lead">
+    Approximately 80% of the human proteome is considered "undruggable" — these proteins lack the well-defined binding pockets that conventional small-molecule drug discovery depends on. This is the frontier Ten63's LQCM was built to conquer.
+  </p>
+
+  <div class="stat-row">
+    <div class="stat-box">
+      <div class="stat-val">~20,000</div>
+      <div class="stat-label">Human Proteins</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-val gold">~4,000</div>
+      <div class="stat-label">"Druggable" (20%)</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-val red">~16,000</div>
+      <div class="stat-label">"Undruggable" (80%)</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-val bio">~800</div>
+      <div class="stat-label">Actually Targeted by Drugs</div>
+    </div>
+  </div>
+
+  <div class="chart-container">
+    <canvas id="druggableDonut"></canvas>
+  </div>
+
+  <h3>Why Are Proteins "Undruggable"?</h3>
+  <div class="card-grid">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon red">🕳️</div>
+        <div class="card-title">No Binding Pocket</div>
+      </div>
+      <p>Many disease-driving proteins — especially transcription factors (Myc, p53, β-catenin) — have flat, featureless surfaces with no deep hydrophobic pocket for a small molecule to dock into. Traditional HTS screens fail because there's nowhere for compounds to bind with high affinity.</p>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon violet">🌊</div>
+        <div class="card-title">Intrinsically Disordered</div>
+      </div>
+      <p>Some critical proteins don't adopt a single stable 3D structure — they exist as dynamic ensembles of conformations. Structure-based drug design requires a fixed target, so these proteins slip through the cracks of conventional approaches.</p>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon quantum">🤝</div>
+        <div class="card-title">Protein-Protein Interfaces</div>
+      </div>
+      <p>Many disease mechanisms involve protein-protein interactions (PPIs) mediated by large, flat, shallow contact surfaces — the opposite of the deep, well-defined pockets that drugs bind. PPI modulators remain one of the hardest challenges in medicinal chemistry.</p>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon gold">📊</div>
+        <div class="card-title">Data-Poor Targets</div>
+      </div>
+      <p>AI approaches trained on existing drug-target data struggle with undruggable targets precisely because there <em>are</em> no existing drugs or screening hits to learn from. This is where physics-based methods like BEYOND have an edge — they don't need historical binding data.</p>
+    </div>
+  </div>
+
+  <h3>BEYOND's Approach: Cryptic Pocket Discovery</h3>
+  <p>BEYOND addresses the undruggable problem through several converging strategies:</p>
+  <ol style="margin:12px 0 12px 24px;color:var(--ink-light);">
+    <li><strong>Conformational ensemble sampling</strong> — Instead of targeting a single static structure, BEYOND simulates the full conformational landscape of a protein, identifying transient pockets that only appear in certain states.</li>
+    <li><strong>Cryptic site detection</strong> — Computational sampling reveals hidden ("cryptic") binding sites that open and close dynamically. These sites are invisible to X-ray crystallography but druggable if you can catch them.</li>
+    <li><strong>Allosteric modulation</strong> — When the active site is undruggable, BEYOND searches the entire protein surface for allosteric sites where binding can alter function remotely.</li>
+    <li><strong>Generative molecular design</strong> — Rather than screening existing compound libraries (which were optimized for druggable targets), BEYOND generates entirely new molecular scaffolds purpose-built for unconventional binding modes.</li>
+  </ol>
+
+  <h3>Historical Success Rate: Undruggable Targets</h3>
+  <div class="chart-container">
+    <canvas id="undruggableChart"></canvas>
+  </div>
+</section>
+
+<!-- ===== TAB 5: METHOD ARENA ===== -->
+<section class="tab-panel" id="arena">
+  <h2><span class="num">05</span>Method Arena</h2>
+  <div class="section-rule"></div>
+  <p class="lead">
+    How does a Large Quantum Chemistry Model compare to existing computational drug discovery approaches? This arena benchmarks BEYOND against the dominant methods across key dimensions.
+  </p>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Method</th>
+          <th>Accuracy</th>
+          <th>Speed</th>
+          <th>Undruggable?</th>
+          <th>Scalability</th>
+          <th>Data Needed</th>
+          <th>Key Players</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>BEYOND LQCM</strong><br><span class="tag tag-quantum">Ten63</span></td>
+          <td>~Lab level</td>
+          <td>19.3M/sec</td>
+          <td>✅ Yes — core mission</td>
+          <td>10¹³+ molecules</td>
+          <td>Minimal — physics-based</td>
+          <td>Ten63</td>
+        </tr>
+        <tr>
+          <td><strong>FEP+</strong><br><span class="tag tag-gold">Gold standard</span></td>
+          <td>~1 kcal/mol</td>
+          <td>Hours/compound</td>
+          <td>❌ Needs known pocket</td>
+          <td>~100s compounds</td>
+          <td>Crystal structure + hits</td>
+          <td>Schrödinger</td>
+        </tr>
+        <tr>
+          <td><strong>DFT (ab initio)</strong><br><span class="tag tag-violet">First principles</span></td>
+          <td>High (exact)</td>
+          <td>Days/molecule</td>
+          <td>⚠️ Theory yes, scale no</td>
+          <td>Single molecules</td>
+          <td>None — first principles</td>
+          <td>Academic</td>
+        </tr>
+        <tr>
+          <td><strong>ML Force Fields</strong><br><span class="tag tag-bio">GEMS, ANI</span></td>
+          <td>Near-DFT</td>
+          <td>Minutes/traj</td>
+          <td>⚠️ Needs training data</td>
+          <td>Protein-scale</td>
+          <td>Large QM datasets</td>
+          <td>Microsoft, Meta</td>
+        </tr>
+        <tr>
+          <td><strong>Virtual Screening (Docking)</strong><br><span class="tag tag-red">Legacy</span></td>
+          <td>Low-moderate</td>
+          <td>Fast (~1M/hr)</td>
+          <td>❌ Rigid receptor</td>
+          <td>10⁶–10⁹</td>
+          <td>Crystal structure</td>
+          <td>AutoDock, GOLD</td>
+        </tr>
+        <tr>
+          <td><strong>AlphaFold + Diffusion</strong><br><span class="tag tag-quantum">Structure AI</span></td>
+          <td>Structure only</td>
+          <td>Seconds/struct</td>
+          <td>⚠️ Structure ≠ drug</td>
+          <td>Proteome-scale</td>
+          <td>Sequence only</td>
+          <td>DeepMind, Boltz</td>
+        </tr>
+        <tr>
+          <td><strong>Generative AI (SMILES)</strong><br><span class="tag tag-gold">Gen-AI</span></td>
+          <td>Varies widely</td>
+          <td>Fast generation</td>
+          <td>⚠️ Trained on druggable</td>
+          <td>Unlimited generation</td>
+          <td>Large SMILES datasets</td>
+          <td>Insilico, Recursion</td>
+        </tr>
+        <tr>
+          <td><strong>Qubit (Polarizable QM)</strong><br><span class="tag tag-violet">QM/MM</span></td>
+          <td>Very high</td>
+          <td>GPU-accelerated</td>
+          <td>⚠️ Pocket-dependent</td>
+          <td>~1000s compounds</td>
+          <td>Crystal structure</td>
+          <td>Qubit Pharma</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Accuracy vs. Throughput</h3>
+  <div class="chart-container">
+    <canvas id="arenaScatter"></canvas>
+  </div>
+
+  <h3>Capability Radar</h3>
+  <div class="chart-container">
+    <canvas id="capabilityRadar"></canvas>
+  </div>
+
+  <h3>What Makes LQCM Different?</h3>
+  <div class="card">
+    <p>The key innovation of the LQCM paradigm isn't any single technique — it's the <em>fusion</em> of several that are usually separate:</p>
+    <ul style="margin:12px 0 12px 24px;color:var(--ink-light);">
+      <li><strong>Provable optimization</strong> (from OSPREY) — guarantees on solution quality, not just heuristic search</li>
+      <li><strong>Quantum chemistry accuracy</strong> (from ML-accelerated QM) — near-DFT energies at massive throughput</li>
+      <li><strong>Generative molecular design</strong> — creates entirely new molecules, not just screening existing libraries</li>
+      <li><strong>Conformational ensemble awareness</strong> — captures protein dynamics, not just static snapshots</li>
+      <li><strong>Resistance prediction</strong> (unique to OSPREY lineage) — anticipates how targets will mutate to escape drugs</li>
+    </ul>
+    <p>Most competitors have 1–2 of these capabilities. BEYOND integrates all five in a single platform — which is why they can claim to tackle targets that no one else can.</p>
+  </div>
+</section>
+
+<!-- ===== TAB 6: INVESTMENT ===== -->
+<section class="tab-panel" id="investment">
+  <h2><span class="num">06</span>Investment & Investor Map</h2>
+  <div class="section-rule"></div>
+  <p class="lead">
+    Ten63 has raised $45M+ across multiple rounds, assembling a syndicate that spans pharma CVC, foundations, deep tech VCs, and strategic investors. The investor composition signals a rare convergence of commercial, scientific, and global health interest.
+  </p>
+
+  <div class="stat-row">
+    <div class="stat-box">
+      <div class="stat-val">$45M+</div>
+      <div class="stat-label">Total Funding</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-val bio">$15.9M</div>
+      <div class="stat-label">Series A (2023)</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-val gold">14</div>
+      <div class="stat-label">Investors</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-val red">2018</div>
+      <div class="stat-label">Founded</div>
+    </div>
+  </div>
+
+  <h3>Investor Syndicate</h3>
+  <div class="investor-grid">
+    <div class="investor-card">
+      <div class="investor-name">Chugai Venture Fund</div>
+      <div class="investor-type">Pharma CVC — Board Seat</div>
+    </div>
+    <div class="investor-card">
+      <div class="investor-name">Gates Foundation</div>
+      <div class="investor-type">Foundation — Equity + Grant</div>
+    </div>
+    <div class="investor-card">
+      <div class="investor-name">Hatteras Venture Partners</div>
+      <div class="investor-type">Lead VC — Board Chair</div>
+    </div>
+    <div class="investor-card">
+      <div class="investor-name">Draper Associates</div>
+      <div class="investor-type">Venture Capital</div>
+    </div>
+    <div class="investor-card">
+      <div class="investor-name">Morpheus Ventures</div>
+      <div class="investor-type">Lead Series A</div>
+    </div>
+    <div class="investor-card">
+      <div class="investor-name">Alexandria Venture</div>
+      <div class="investor-type">Real Estate × Life Sci</div>
+    </div>
+    <div class="investor-card">
+      <div class="investor-name">Yosemite</div>
+      <div class="investor-type">Venture Capital</div>
+    </div>
+    <div class="investor-card">
+      <div class="investor-name">K5 Global</div>
+      <div class="investor-type">Tech × Media Fund</div>
+    </div>
+    <div class="investor-card">
+      <div class="investor-name">RYSE</div>
+      <div class="investor-type">Strategic</div>
+    </div>
+    <div class="investor-card">
+      <div class="investor-name">SF Holdings</div>
+      <div class="investor-type">Strategic</div>
+    </div>
+    <div class="investor-card">
+      <div class="investor-name">Duke Capital Partners</div>
+      <div class="investor-type">University Fund</div>
+    </div>
+    <div class="investor-card">
+      <div class="investor-name">Cape Fear BioCapital</div>
+      <div class="investor-type">Regional Biotech</div>
+    </div>
+    <div class="investor-card">
+      <div class="investor-name">Black Opal Ventures</div>
+      <div class="investor-type">Venture Capital</div>
+    </div>
+    <div class="investor-card">
+      <div class="investor-name">Panorama</div>
+      <div class="investor-type">Venture Capital</div>
+    </div>
+  </div>
+
+  <h3>Investor Category Breakdown</h3>
+  <div class="chart-container">
+    <canvas id="investorDonut"></canvas>
+  </div>
+
+  <h3>Competitive Funding Context</h3>
+  <div class="chart-container">
+    <canvas id="fundingComparison"></canvas>
+  </div>
+
+  <h3>Investment Thesis</h3>
+  <div class="card-grid">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon bio">📈</div>
+        <div class="card-title">Bull Case</div>
+      </div>
+      <ul style="margin:8px 0 8px 20px;color:var(--ink-light);font-size:14px;">
+        <li>LQCM is a genuinely novel paradigm — physics-based AI, not pattern matching</li>
+        <li>Addressing 80% of proteome that all other AI drug companies cannot reach</li>
+        <li>Myc program alone has blockbuster potential if successful (70% of cancers)</li>
+        <li>Gates Foundation grant validates global health applicability</li>
+        <li>Chugai CVC = potential pharma partnership/acquisition pathway to Japan market</li>
+        <li>Resistance prediction is unique competitive moat from OSPREY heritage</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon red">📉</div>
+        <div class="card-title">Bear Case</div>
+      </div>
+      <ul style="margin:8px 0 8px 20px;color:var(--ink-light);font-size:14px;">
+        <li>Entirely preclinical — no clinical validation of platform yet</li>
+        <li>"Undruggable" claims are common in biotech; execution risk is enormous</li>
+        <li>$45M is modest vs. competitors (Schrödinger $1B+, Recursion $800M+)</li>
+        <li>Black-box platform — limited peer-reviewed benchmarks for BEYOND specifically</li>
+        <li>RTP location may limit talent recruitment vs. Boston/SF hubs</li>
+        <li>Myc has defeated hundreds of previous attempts — what's different this time?</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ===== TAB 7: REFERENCES ===== -->
+<section class="tab-panel" id="references">
+  <h2><span class="num">07</span>References</h2>
+  <div class="section-rule"></div>
+
+  <h4>Primary Sources</h4>
+  <ol class="ref-list">
+    <li><span>Ten63 Therapeutics. "Ten63 Therapeutics Closes Strategic Financing, Bringing Total Funding to More Than $45M." PRNewswire, February 19, 2026. <a href="https://www.prnewswire.com/news-releases/ten63-therapeutics-closes-strategic-financing-bringing-total-funding-to-more-than-45m-to-scale-the-next-generation-of-artificial-intelligent-drug-discovery-302692215.html" target="_blank">Link</a></span></li>
+    <li><span>SOSV. "How Ten63 turned an academic project into an AI platform for drugging undruggable cancers." SOSV Blog, February 2025. <a href="https://sosv.com/how-ten63-turned-an-academic-project-into-an-ai-platform-for-drugging-undruggable-cancers/" target="_blank">Link</a></span></li>
+    <li><span>AllSci. "Quantum-powered Ten63 Therapeutics closes latest financing round for USD 45m total." AllSci News, February 2026. <a href="https://allsci.com/news/quantum-powered-ten63-therapeutics-closes-latest-financing-round-for-usd-45m-total/" target="_blank">Link</a></span></li>
+    <li><span>BioBuzz. "RTP-Based Ten63 Therapeutics Secures Strategic Investment Totaling $45M." BioBuzz News, February 2026. <a href="https://news.biobuzz.io/2026/02/19/rtp-based-ten63-therapeutics-secures-strategic-investment-totaling-45m-to-advance-a-next-generation-of-ai-drug-discovery/" target="_blank">Link</a></span></li>
+    <li><span>Ten63 Therapeutics. "Series A: $15.9 Million Oversubscribed Financing." GlobeNewsWire, May 2, 2023. <a href="https://www.globenewswire.com/news-release/2023/05/02/2659014/0/en/Ten63-Therapeutics-Raises-15-9-Million-in-Oversubscribed-Series-A-Financing-to-Drug-the-Undruggables.html" target="_blank">Link</a></span></li>
+    <li><span>Duke Capital Partners. "How a Duke Professor and Two Duke Ph.D.s are Building an AI Drug Discovery Start-Up." June 2023. <a href="https://dukecapitalpartners.duke.edu/news/how-a-duke-professor-and-two-duke-ph-d-s-are-building-an-ai-drug-discovery-start-up/" target="_blank">Link</a></span></li>
+  </ol>
+
+  <h4>Scientific Foundations</h4>
+  <ol class="ref-list" style="counter-reset: ref 6;">
+    <li><span>Hallen, M. A., Martin, J. W., et al. "OSPREY 3.0: Open-source protein redesign for you, with powerful new features." <em>J. Comput. Chem.</em> 39(30), 2494–2507, 2018. <a href="https://pubmed.ncbi.nlm.nih.gov/30368845/" target="_blank">PubMed</a></span></li>
+    <li><span>Donald, B. R. "OSPREY: Protein Design with Ensembles, Flexibility, and Provable Algorithms." <em>Methods in Enzymology</em>, 523, 87–107, 2013. <a href="https://pubmed.ncbi.nlm.nih.gov/23422427/" target="_blank">PubMed</a></span></li>
+    <li><span>Kaserer, T. & Blagg, J. "OSPREY Predicts Resistance Mutations Using Positive and Negative Computational Protein Design." <em>Methods in Molecular Biology</em>, 1529, 291–314, 2017. <a href="https://pubmed.ncbi.nlm.nih.gov/27914058/" target="_blank">PubMed</a></span></li>
+    <li><span>Unke, O. T. et al. "Biomolecular dynamics with machine-learned quantum-mechanical force fields trained on diverse chemical fragments." <em>Science Advances</em>, 10(14), eadn4397, 2024. <a href="https://www.science.org/doi/10.1126/sciadv.adn4397" target="_blank">Link</a></span></li>
+    <li><span>Danel, T. et al. "∇²DFT: A Universal Quantum Chemistry Dataset of Drug-Like Molecules and a Benchmark for Neural Network Potentials." <em>arXiv</em>, 2024. <a href="https://www.researchgate.net/publication/381580061" target="_blank">Link</a></span></li>
+    <li><span>Merz, K. M. Jr. et al. "Quantum Machine Learning in Drug Discovery: Applications in Academia and Pharmaceutical Industries." <em>Chemical Reviews</em>, 2024. <a href="https://pubs.acs.org/doi/10.1021/acs.chemrev.4c00678" target="_blank">Link</a></span></li>
+  </ol>
+
+  <h4>Context & Analysis</h4>
+  <ol class="ref-list" style="counter-reset: ref 12;">
+    <li><span>TipRanks. "Ten63 Therapeutics Secures New Capital and Gates Grant to Scale AI-Driven Drug Discovery and HPV Program." February 2026. <a href="https://www.tipranks.com/news/private-companies/ten63-therapeutics-secures-new-capital-and-gates-grant-to-scale-ai-driven-drug-discovery-and-hpv-program" target="_blank">Link</a></span></li>
+    <li><span>NC Biotechnology Center. "Drug discovery startup Ten63 Therapeutics secures new financing." February 2026. <a href="https://www.ncbiotech.org/news/drug-discovery-startup-ten63-therapeutics-secures-new-financing" target="_blank">Link</a></span></li>
+    <li><span>Qubit Pharmaceuticals. "AI and Quantum Chemistry: Powering the Next Leap in Drug Design." Blog, May 2025. <a href="https://blog.qubit-pharmaceuticals.com/blog/ai-is-revolutionizing-drug-discovery-with-ease-and-simplicity" target="_blank">Link</a></span></li>
+  </ol>
+</section>
+
+</main>
+
+<footer class="site-footer">
+  LQCM Drug Discovery Explorer · Built by Q · Data as of March 2026 · Not investment advice
+</footer>
+
+<script>
+// Tab navigation
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(btn.dataset.tab).classList.add('active');
+  });
+});
+
+// Chart defaults
+Chart.defaults.font.family = "'Libre Franklin', sans-serif";
+Chart.defaults.font.size = 12;
+Chart.defaults.color = '#6b6b8d';
+
+const QC = '#2d5aa0';
+const BIO = '#1a7a4c';
+const GOLD = '#c4930a';
+const RED = '#b8372b';
+const VIOLET = '#6b3fa0';
+
+// 1. Funding Timeline
+new Chart(document.getElementById('fundingChart'), {
+  type: 'bar',
+  data: {
+    labels: ['Seed / Pre-Seed\n(2018–2021)', 'IndieBio\n(2021)', 'Series A\n(May 2023)', 'Strategic Round\n(Feb 2026)'],
+    datasets: [{
+      label: 'Cumulative Funding ($M)',
+      data: [3, 6, 21.9, 45],
+      backgroundColor: [
+        'rgba(45,90,160,0.2)',
+        'rgba(45,90,160,0.35)',
+        'rgba(45,90,160,0.55)',
+        'rgba(45,90,160,0.85)'
+      ],
+      borderColor: QC,
+      borderWidth: 1.5,
+      borderRadius: 2
+    }]
+  },
+  options: {
+    responsive: true,
+    plugins: {
+      legend: { display: false },
+      title: { display: false }
+    },
+    scales: {
+      y: {
+        beginAtZero: true,
+        title: { display: true, text: 'Cumulative Funding ($M)' },
+        grid: { color: 'rgba(0,0,0,0.05)' }
+      },
+      x: { grid: { display: false } }
+    }
+  }
+});
+
+// 2. Speed Comparison
+new Chart(document.getElementById('speedChart'), {
+  type: 'bar',
+  data: {
+    labels: ['BEYOND LQCM', 'Virtual Screening\n(Docking)', 'FEP+\n(Schrödinger)', 'DFT\n(ab initio)', 'ML Force\nFields'],
+    datasets: [{
+      label: 'Relative Throughput (log scale — compounds evaluated per day)',
+      data: [9.2, 6.9, 2.4, 0.3, 4.5],
+      backgroundColor: [QC, '#999', GOLD, VIOLET, BIO],
+      borderRadius: 2
+    }]
+  },
+  options: {
+    indexAxis: 'y',
+    responsive: true,
+    plugins: {
+      legend: { display: false },
+      title: { display: true, text: 'Log₁₀ Compounds Evaluated Per Day', font: { size: 13, weight: '500' } },
+      tooltip: {
+        callbacks: {
+          label: ctx => {
+            const vals = ['~10⁹ (19.3M/sec)', '~10⁷ (HTS docking)', '~250 (hours/cpd)', '~2 (days/mol)', '~30,000 (MD traj)'];
+            return vals[ctx.dataIndex];
+          }
+        }
+      }
+    },
+    scales: {
+      x: {
+        title: { display: true, text: 'log₁₀(compounds/day)' },
+        grid: { color: 'rgba(0,0,0,0.05)' }
+      },
+      y: { grid: { display: false } }
+    }
+  }
+});
+
+// 3. Pipeline Radar
+new Chart(document.getElementById('pipelineRadar'), {
+  type: 'radar',
+  data: {
+    labels: ['Target Novelty', 'Resistance Prediction', 'Cryptic Pockets', 'Speed to IND', 'Data Independence', 'Selectivity Design'],
+    datasets: [
+      {
+        label: 'Ten63 BEYOND',
+        data: [95, 90, 92, 70, 95, 85],
+        borderColor: QC,
+        backgroundColor: 'rgba(45,90,160,0.1)',
+        pointBackgroundColor: QC,
+        borderWidth: 2
+      },
+      {
+        label: 'Conventional AI Drug Discovery',
+        data: [40, 30, 25, 60, 20, 55],
+        borderColor: '#999',
+        backgroundColor: 'rgba(150,150,150,0.05)',
+        pointBackgroundColor: '#999',
+        borderWidth: 1.5
+      },
+      {
+        label: 'Traditional Medicinal Chemistry',
+        data: [30, 15, 10, 40, 70, 65],
+        borderColor: GOLD,
+        backgroundColor: 'rgba(196,147,10,0.05)',
+        pointBackgroundColor: GOLD,
+        borderWidth: 1.5
+      }
+    ]
+  },
+  options: {
+    responsive: true,
+    plugins: { legend: { position: 'bottom' } },
+    scales: {
+      r: {
+        beginAtZero: true,
+        max: 100,
+        ticks: { stepSize: 25, font: { size: 10 } },
+        grid: { color: 'rgba(0,0,0,0.06)' },
+        pointLabels: { font: { size: 11 } }
+      }
+    }
+  }
+});
+
+// 4. Druggable Donut
+new Chart(document.getElementById('druggableDonut'), {
+  type: 'doughnut',
+  data: {
+    labels: ['Drugged (~800 targets)', 'Druggable but Untargeted (~3,200)', 'Undruggable — BEYOND Territory (~16,000)'],
+    datasets: [{
+      data: [800, 3200, 16000],
+      backgroundColor: [BIO, GOLD, 'rgba(184,55,43,0.7)'],
+      borderColor: '#fff',
+      borderWidth: 2
+    }]
+  },
+  options: {
+    responsive: true,
+    cutout: '55%',
+    plugins: {
+      legend: { position: 'bottom', labels: { padding: 16, font: { size: 12 } } },
+      title: {
+        display: true,
+        text: 'Human Proteome Druggability (~20,000 proteins)',
+        font: { size: 14, weight: '500' }
+      }
+    }
+  }
+});
+
+// 5. Undruggable success rates
+new Chart(document.getElementById('undruggableChart'), {
+  type: 'bar',
+  data: {
+    labels: ['Myc (TF)', 'β-Catenin (TF)', 'STAT3 (TF)', 'p53–MDM2 (PPI)', 'KRas G12D', 'PCSK9 (PPI)'],
+    datasets: [
+      {
+        label: 'Years of Failed Attempts',
+        data: [40, 30, 25, 20, 35, 15],
+        backgroundColor: 'rgba(184,55,43,0.3)',
+        borderColor: RED,
+        borderWidth: 1,
+        borderRadius: 2
+      },
+      {
+        label: 'Programs Attempted (est.)',
+        data: [100, 50, 60, 30, 80, 20],
+        backgroundColor: 'rgba(196,147,10,0.3)',
+        borderColor: GOLD,
+        borderWidth: 1,
+        borderRadius: 2
+      }
+    ]
+  },
+  options: {
+    responsive: true,
+    plugins: {
+      legend: { position: 'bottom' },
+      title: { display: true, text: 'Historically "Undruggable" Targets — Decades of Failure', font: { size: 13, weight: '500' } }
+    },
+    scales: {
+      y: { grid: { color: 'rgba(0,0,0,0.05)' } },
+      x: { grid: { display: false } }
+    }
+  }
+});
+
+// 6. Arena Scatter (Accuracy vs Throughput)
+new Chart(document.getElementById('arenaScatter'), {
+  type: 'bubble',
+  data: {
+    datasets: [
+      { label: 'BEYOND LQCM', data: [{ x: 9.2, y: 90, r: 18 }], backgroundColor: 'rgba(45,90,160,0.7)' },
+      { label: 'FEP+ (Schrödinger)', data: [{ x: 2.4, y: 85, r: 14 }], backgroundColor: 'rgba(196,147,10,0.7)' },
+      { label: 'DFT (ab initio)', data: [{ x: 0.3, y: 95, r: 10 }], backgroundColor: 'rgba(107,63,160,0.7)' },
+      { label: 'ML Force Fields', data: [{ x: 4.5, y: 78, r: 12 }], backgroundColor: 'rgba(26,122,76,0.7)' },
+      { label: 'Virtual Screening', data: [{ x: 6.9, y: 40, r: 14 }], backgroundColor: 'rgba(150,150,150,0.6)' },
+      { label: 'AlphaFold + Diffusion', data: [{ x: 7.5, y: 55, r: 12 }], backgroundColor: 'rgba(74,123,200,0.5)' },
+      { label: 'Generative AI (SMILES)', data: [{ x: 7.0, y: 50, r: 13 }], backgroundColor: 'rgba(232,183,46,0.6)' },
+      { label: 'Qubit Pharma', data: [{ x: 3.5, y: 88, r: 10 }], backgroundColor: 'rgba(139,95,207,0.6)' }
+    ]
+  },
+  options: {
+    responsive: true,
+    plugins: {
+      legend: { position: 'bottom', labels: { font: { size: 11 }, padding: 12 } },
+      title: { display: true, text: 'Accuracy vs. Throughput — Bubble Size = Platform Maturity', font: { size: 13, weight: '500' } }
+    },
+    scales: {
+      x: {
+        title: { display: true, text: 'log₁₀(compounds/day)' },
+        min: 0, max: 10,
+        grid: { color: 'rgba(0,0,0,0.05)' }
+      },
+      y: {
+        title: { display: true, text: 'Binding Accuracy Score (0–100)' },
+        min: 20, max: 100,
+        grid: { color: 'rgba(0,0,0,0.05)' }
+      }
+    }
+  }
+});
+
+// 7. Capability Radar
+new Chart(document.getElementById('capabilityRadar'), {
+  type: 'radar',
+  data: {
+    labels: ['Throughput', 'QM Accuracy', 'Undruggable\nTargets', 'Generative\nDesign', 'Resistance\nPrediction', 'Data\nIndependence', 'Clinical\nValidation', 'Ecosystem\nIntegration'],
+    datasets: [
+      {
+        label: 'BEYOND LQCM',
+        data: [95, 90, 95, 85, 92, 95, 15, 30],
+        borderColor: QC, backgroundColor: 'rgba(45,90,160,0.1)', pointBackgroundColor: QC, borderWidth: 2
+      },
+      {
+        label: 'Schrödinger (FEP+)',
+        data: [25, 88, 20, 40, 20, 30, 85, 90],
+        borderColor: GOLD, backgroundColor: 'rgba(196,147,10,0.05)', pointBackgroundColor: GOLD, borderWidth: 1.5
+      },
+      {
+        label: 'Recursion (Generative AI)',
+        data: [70, 40, 35, 80, 15, 25, 50, 75],
+        borderColor: BIO, backgroundColor: 'rgba(26,122,76,0.05)', pointBackgroundColor: BIO, borderWidth: 1.5
+      }
+    ]
+  },
+  options: {
+    responsive: true,
+    plugins: { legend: { position: 'bottom' } },
+    scales: {
+      r: {
+        beginAtZero: true,
+        max: 100,
+        ticks: { stepSize: 25, font: { size: 10 } },
+        grid: { color: 'rgba(0,0,0,0.06)' },
+        pointLabels: { font: { size: 11 } }
+      }
+    }
+  }
+});
+
+// 8. Investor Donut
+new Chart(document.getElementById('investorDonut'), {
+  type: 'doughnut',
+  data: {
+    labels: ['Pharma CVC', 'Foundation', 'Life Sci VC', 'Deep Tech VC', 'University', 'Strategic'],
+    datasets: [{
+      data: [1, 1, 5, 3, 1, 3],
+      backgroundColor: [QC, BIO, GOLD, VIOLET, 'rgba(45,90,160,0.4)', 'rgba(150,150,150,0.5)'],
+      borderColor: '#fff',
+      borderWidth: 2
+    }]
+  },
+  options: {
+    responsive: true,
+    cutout: '50%',
+    plugins: {
+      legend: { position: 'bottom', labels: { padding: 14, font: { size: 12 } } },
+      title: { display: true, text: 'Investor Types', font: { size: 13, weight: '500' } }
+    }
+  }
+});
+
+// 9. Funding Comparison
+new Chart(document.getElementById('fundingComparison'), {
+  type: 'bar',
+  data: {
+    labels: ['Schrödinger', 'Recursion', 'Insilico Medicine', 'Qubit Pharma', 'Generate:Bio\n(IPO)', 'Ten63\nTherapeutics'],
+    datasets: [{
+      label: 'Total Funding ($M)',
+      data: [1200, 800, 400, 55, 400, 45],
+      backgroundColor: [
+        'rgba(150,150,150,0.5)',
+        'rgba(150,150,150,0.5)',
+        'rgba(150,150,150,0.5)',
+        'rgba(107,63,160,0.5)',
+        'rgba(150,150,150,0.5)',
+        'rgba(45,90,160,0.8)'
+      ],
+      borderColor: [
+        '#999', '#999', '#999', VIOLET, '#999', QC
+      ],
+      borderWidth: 1.5,
+      borderRadius: 2
+    }]
+  },
+  options: {
+    responsive: true,
+    plugins: {
+      legend: { display: false },
+      title: { display: true, text: 'AI Drug Discovery — Funding Comparison ($M)', font: { size: 13, weight: '500' } }
+    },
+    scales: {
+      y: {
+        title: { display: true, text: 'Total Funding ($M)' },
+        grid: { color: 'rgba(0,0,0,0.05)' }
+      },
+      x: { grid: { display: false } }
+    }
+  }
+});
+</script>
+</body>
+</html>
